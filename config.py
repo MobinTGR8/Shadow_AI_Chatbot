@@ -3,7 +3,7 @@
 class Config:
     # Application Settings
     APP_NAME = "Shadow AI Workplace Chatbot"
-    VERSION = "2.0.0"
+    VERSION = "2.1.0"  # Updated with quick wins
     DEBUG = True
     
     # Security Settings
@@ -16,22 +16,25 @@ class Config:
     MAX_CONVERSATION_HISTORY = 100
     SENTIMENT_ANALYSIS_ENABLED = True
     
-    # Database Settings
-    DATABASE_PATH = "chatbot_conversations.db"
-    BACKUP_ENABLED = True
+    # UI Settings
+    SAMPLE_QUESTIONS = [
+        "What is Shadow AI?",
+        "What are the security risks of using unauthorized AI tools?",
+        "How can AI improve workplace productivity?",
+        "What governance frameworks exist for AI management?",
+        "Tell me about compliance risks with Shadow AI",
+        "How to create an AI usage policy?",
+        "What are the benefits of Shadow AI?",
+        "How to calculate AI risk for my organization?"
+    ]
     
-    # Analytics Settings
-    ANALYTICS_RETENTION_DAYS = 90
-    ENABLE_USAGE_ANALYTICS = True
-    
-    # Risk Assessment Settings
-    RISK_UPDATE_FREQUENCY = 30  # days
-    COMPLIANCE_CHECK_INTERVAL = 7  # days
-    
-    # UI/UX Settings
-    THEME = "light"
-    ACCENT_COLOR = "#1f77b4"
-    ENABLE_ANIMATIONS = True
+    # Risk Calculator Defaults
+    DEFAULT_EMPLOYEES = 100
+    DEFAULT_SALARY = 60000
+    DEFAULT_PRODUCTIVITY_GAIN = 15
+    DEFAULT_INCIDENTS = 2
+    DEFAULT_INCIDENT_COST = 50000
+    DEFAULT_IMPLEMENTATION_COST = 25000
     
     @classmethod
     def get_all_settings(cls):

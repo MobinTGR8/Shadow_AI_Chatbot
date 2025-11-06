@@ -14,6 +14,17 @@ class VoiceHandler:
         """Handle audio file upload and convert to text"""
         st.subheader("🎤 Voice Input")
         
+        with st.expander("ℹ️ How to use voice input", expanded=False):
+            st.info("""
+            **Instructions:**
+            1. Upload an audio file (WAV, MP3, M4A, OGG, FLAC)
+            2. Click 'Transcribe Audio' to convert speech to text
+            3. The transcribed text will be sent to the chatbot
+            
+            **Supported formats:** WAV, MP3, M4A, OGG, FLAC
+            **Max file size:** 10MB
+            """)
+        
         # File uploader for audio files
         audio_file = st.file_uploader(
             "Upload an audio file", 
@@ -28,22 +39,33 @@ class VoiceHandler:
             col1, col2 = st.columns([1, 1])
             
             with col1:
-                if st.button("🎙️ Transcribe Audio", type="primary"):
-                    return self.process_audio_file(audio_file)
+                if st.button("🎙️ Transcribe Audio", type="primary", use_container_width=True):
+                    result = self.process_audio_file(audio_file)
+                    if result:
+                        return result
             
             with col2:
-                if st.button("🔍 Analyze Sentiment"):
-                    return self.analyze_audio_sentiment(audio_file)
+                if st.button("🔍 Analyze Sentiment", use_container_width=True):
+                    st.info("🎵 Audio sentiment analysis feature coming soon!")
+                    return None
         
         return None
     
     def process_audio_file(self, audio_file):
         """Process uploaded audio file and convert to text"""
-        with st.spinner("Converting speech to text..."):
+        with st.spinner("🎤 Converting speech to text..."):
             try:
+                # Validate file size
+                if audio_file.size > 10 * 1024 * 1024:  # 10MB
+                    st.error("❌ File too large. Please upload a file smaller than 10MB.")
+                    return None
+                
                 # Convert to WAV if necessary
                 if audio_file.type != 'audio/wav':
                     audio_data = self.convert_to_wav(audio_file)
+                    if audio_data is None:
+                        st.warning("⚠️ Trying direct processing without conversion...")
+                        audio_data = audio_file.getvalue()
                 else:
                     audio_data = audio_file.getvalue()
                 
@@ -56,17 +78,21 @@ class VoiceHandler:
                 text = self.speech_to_text(tmp_path)
                 
                 # Clean up
-                os.unlink(tmp_path)
+                try:
+                    os.unlink(tmp_path)
+                except:
+                    pass  # Ignore cleanup errors
                 
                 if text:
                     st.success("✅ Transcription successful!")
                     st.info(f"**Transcribed text:** {text}")
                     return text
                 else:
-                    st.error("❌ Could not transcribe audio. Please try again.")
+                    st.error("❌ Could not transcribe audio. Please try again with a clearer recording.")
                     
             except Exception as e:
                 st.error(f"❌ Error processing audio: {str(e)}")
+                st.info("💡 Try using a different audio file or check the file format.")
         
         return None
     
@@ -81,8 +107,8 @@ class VoiceHandler:
             audio.export(wav_io, format="wav")
             return wav_io.getvalue()
         except Exception as e:
-            st.warning(f"Could not convert audio format: {e}. Trying direct processing...")
-            return audio_file.getvalue()
+            st.warning(f"⚠️ Could not convert audio format: {e}")
+            return None
     
     def speech_to_text(self, audio_file_path):
         """Convert speech to text from audio file"""
@@ -98,18 +124,15 @@ class VoiceHandler:
                 
         except sr.UnknownValueError:
             st.error("🔇 Google Speech Recognition could not understand the audio")
+            st.info("💡 Try speaking more clearly or reducing background noise.")
             return None
         except sr.RequestError as e:
             st.error(f"🌐 Could not request results from Google Speech Recognition service: {e}")
+            st.info("💡 Check your internet connection and try again.")
             return None
         except Exception as e:
             st.error(f"⚠️ Error processing audio file: {e}")
             return None
-    
-    def analyze_audio_sentiment(self, audio_file):
-        """Analyze sentiment from audio (placeholder for advanced implementation)"""
-        st.info("🎵 Audio sentiment analysis would require advanced audio processing libraries. Currently focusing on transcription.")
-        return None
     
     def get_audio_duration(self, audio_file):
         """Get duration of audio file"""
