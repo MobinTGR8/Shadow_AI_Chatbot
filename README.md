@@ -16,3 +16,5 @@ This AI-powered chatbot helps organizations understand and manage Shadow AI - th
 ```bash
 git clone <repository-url>
 cd shadow_ai_chatbot
+
+streamlit run main.py
