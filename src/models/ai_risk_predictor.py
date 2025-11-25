@@ -5,12 +5,17 @@ from sklearn.preprocessing import StandardScaler
 import joblib
 import random
 from datetime import datetime
+from utils.config import Config
+from typing import Dict, List
 
 class AIRiskPredictor:
+    """AI Risk Prediction Engine with configurable thresholds"""
+    
     def __init__(self):
         self.model = self._initialize_model()
         self.scaler = StandardScaler()
         self.risk_patterns = self._load_risk_patterns()
+        self.base_risk_score = Config.BASE_RISK_SCORE
         
     def _initialize_model(self):
         """Initialize or load pre-trained risk prediction model"""
@@ -35,7 +40,7 @@ class AIRiskPredictor:
             }
         }
     
-    def predict_risk(self, risk_params):
+    def predict_risk(self, risk_params: Dict) -> Dict:
         """Predict organizational risk using AI model"""
         
         # Feature engineering
@@ -61,7 +66,7 @@ class AIRiskPredictor:
         
         return risk_analysis
     
-    def _engineer_features(self, params):
+    def _engineer_features(self, params: Dict) -> Dict:
         """Engineer features for AI model"""
         return {
             'ai_tool_density': params['ai_tool_count'] / 50,  # Normalized
@@ -73,7 +78,7 @@ class AIRiskPredictor:
             'organization_size_factor': self._get_size_factor()
         }
     
-    def _simulate_risk_prediction(self, features):
+    def _simulate_risk_prediction(self, features: Dict) -> float:
         """Simulate AI model prediction (replace with actual model)"""
         base_risk = (
             features['ai_tool_density'] * 0.3 +
@@ -87,7 +92,8 @@ class AIRiskPredictor:
         industry_impact = features['industry_factor'] * 10
         size_impact = features['organization_size_factor'] * 5
         
-        return min(100, max(10, base_risk + industry_impact + size_impact + random.uniform(-5, 5)))
+        return min(Config.RISK_SCORE_MAX, max(Config.RISK_SCORE_MIN, 
+                   base_risk + industry_impact + size_impact + random.uniform(-5, 5)))
     
     def _calculate_security_risk(self, features):
         """Calculate security-specific risk"""

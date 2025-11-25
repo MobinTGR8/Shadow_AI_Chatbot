@@ -1,10 +1,17 @@
 import streamlit as st
 import numpy as np
 from datetime import datetime
+from utils.config import Config
+from typing import Tuple, List, Dict
 
 class RiskCalculator:
+    """Risk assessment calculator with configurable risk factors"""
+    
     def __init__(self):
         self.risk_factors = self.initialize_risk_factors()
+        self.base_risk_score = Config.BASE_RISK_SCORE
+        self.high_risk_threshold = Config.HIGH_RISK_THRESHOLD
+        self.medium_risk_threshold = Config.MEDIUM_RISK_THRESHOLD
     
     def initialize_risk_factors(self):
         """Initialize risk assessment factors"""
@@ -32,9 +39,10 @@ class RiskCalculator:
             'ai_usage_multiplier': 0.5  # Base + (usage_percentage * this)
         }
     
-    def calculate_comprehensive_risk(self, org_size, industry, ai_usage, data_sensitivity):
+    def calculate_comprehensive_risk(self, org_size: str, industry: str, ai_usage: int, 
+                                     data_sensitivity: str) -> Tuple[int, str, List[str]]:
         """Calculate comprehensive risk score"""
-        base_score = 50
+        base_score = self.base_risk_score
         
         # Calculate size factor
         size_factor = self.risk_factors['organization_size'].get(org_size, 1.0)
@@ -50,13 +58,13 @@ class RiskCalculator:
         
         # Calculate final risk score
         risk_score = base_score * size_factor * industry_factor * data_factor * usage_factor
-        risk_score = min(100, risk_score)  # Cap at 100
+        risk_score = min(Config.RISK_SCORE_MAX, risk_score)  # Cap at max
         
         # Determine risk level
-        if risk_score >= 70:
+        if risk_score >= self.high_risk_threshold:
             risk_level = "High"
             recommendations = self.get_high_risk_recommendations()
-        elif risk_score >= 40:
+        elif risk_score >= self.medium_risk_threshold:
             risk_level = "Medium"
             recommendations = self.get_medium_risk_recommendations()
         else:

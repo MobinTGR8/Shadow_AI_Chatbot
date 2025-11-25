@@ -1,9 +1,9 @@
 import unittest
-from chatbot import ShadowAIChatbot
+from src.models.chatbot import EnhancedShadowAIChatbot
 
 class TestShadowAIChatbot(unittest.TestCase):
     def setUp(self):
-        self.chatbot = ShadowAIChatbot()
+        self.chatbot = EnhancedShadowAIChatbot()
     
     def test_initialization(self):
         self.assertIsNotNone(self.chatbot.knowledge_base)

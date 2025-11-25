@@ -1,14 +1,29 @@
 import json
 import random
 from datetime import datetime
+from utils.config import Config
+from typing import List, Dict
 
 class AIGovernanceRecommender:
+    """
+    AI-powered governance framework generator.
+    
+    Generates customized AI governance frameworks based on:
+    - Policy focus (General AI Usage, Data Security, etc.)
+    - Customization level (Template, Standard, Customized, Enterprise)
+    - Regulatory requirements
+    - Risk tolerance
+    
+    Provides comprehensive policies, implementation plans, and success metrics.
+    """
+    
     def __init__(self):
         self.policy_templates = self._load_policy_templates()
         self.best_practices = self._load_best_practices()
         self.industry_frameworks = self._load_industry_frameworks()
     
-    def generate_framework(self, policy_focus, customization_level, include_regulations, risk_tolerance):
+    def generate_framework(self, policy_focus: str, customization_level: str, 
+                          include_regulations: List[str], risk_tolerance: str) -> Dict:
         """AI-generated governance framework"""
         
         framework = {
@@ -22,7 +37,7 @@ class AIGovernanceRecommender:
         
         return framework
     
-    def _generate_framework_overview(self, policy_focus, risk_tolerance):
+    def _generate_framework_overview(self, policy_focus: str, risk_tolerance: str) -> str:
         """Generate framework overview"""
         overview_templates = {
             'General AI Usage': f"This {risk_tolerance.lower()} AI governance framework establishes comprehensive guidelines for responsible AI usage across the organization.",
@@ -34,7 +49,7 @@ class AIGovernanceRecommender:
         
         return overview_templates.get(policy_focus, "Comprehensive AI governance framework for organizational excellence.")
     
-    def _generate_framework_components(self, policy_focus, customization_level):
+    def _generate_framework_components(self, policy_focus: str, customization_level: str) -> List[str]:
         """Generate framework components"""
         base_components = [
             "AI Governance Committee Structure",
@@ -86,7 +101,7 @@ class AIGovernanceRecommender:
         
         return components
     
-    def _generate_policies(self, policy_focus, include_regulations):
+    def _generate_policies(self, policy_focus: str, include_regulations: List[str]) -> List[str]:
         """Generate AI policies"""
         policies = []
         
@@ -131,7 +146,7 @@ class AIGovernanceRecommender:
         
         return policies
     
-    def _generate_implementation_plan(self, customization_level):
+    def _generate_implementation_plan(self, customization_level: str) -> List[str]:
         """Generate implementation plan"""
         plans = {
             'Template': [
@@ -162,7 +177,7 @@ class AIGovernanceRecommender:
         
         return plans.get(customization_level, plans['Standard'])
     
-    def _generate_success_metrics(self):
+    def _generate_success_metrics(self) -> List[str]:
         """Generate success metrics"""
         return [
             "AI Risk Reduction (%)",
@@ -173,7 +188,8 @@ class AIGovernanceRecommender:
             "Stakeholder Satisfaction Score"
         ]
     
-    def _compile_framework_content(self, policy_focus, customization_level, include_regulations, risk_tolerance):
+    def _compile_framework_content(self, policy_focus: str, customization_level: str, 
+                                   include_regulations: List[str], risk_tolerance: str) -> str:
         """Compile complete framework content"""
         framework_content = f"""
 # AI Governance Framework

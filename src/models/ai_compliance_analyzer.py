@@ -1,13 +1,25 @@
 import re
 import json
 from datetime import datetime
+from utils.config import Config
+from typing import List, Dict
 
 class AIComplianceAnalyzer:
+    """
+    AI-powered compliance analysis engine.
+    
+    Analyzes organizational compliance against multiple regulatory frameworks
+    including GDPR, HIPAA, CCPA, and SOX. Provides gap analysis and recommendations.
+    """
+    
     def __init__(self):
         self.regulation_knowledge_base = self._load_regulation_knowledge()
         self.compliance_patterns = self._load_compliance_patterns()
+        self.base_score = Config.BASE_COMPLIANCE_SCORE
+        self.depth_multipliers = Config.COMPLIANCE_DEPTH_MULTIPLIERS
     
-    def analyze_compliance(self, regulations, scan_depth, organization_data):
+    def analyze_compliance(self, regulations: List[str], scan_depth: str, 
+                          organization_data: Dict) -> Dict:
         """AI-powered compliance analysis"""
         
         analysis_results = {
@@ -56,9 +68,10 @@ class AIComplianceAnalyzer:
         
         return analysis
     
-    def _calculate_compliance_score(self, regulation, organization_data, scan_depth):
+    def _calculate_compliance_score(self, regulation: str, organization_data: Dict, 
+                                     scan_depth: str) -> int:
         """AI calculation of compliance score"""
-        base_score = 70  # Start with assumption of partial compliance
+        base_score = self.base_score
         
         # Adjust based on organization factors
         industry = organization_data.get('industry', 'General')
@@ -84,12 +97,7 @@ class AIComplianceAnalyzer:
         size_penalty = size_penalties.get(size, 0)
         
         # Scan depth multiplier
-        depth_multipliers = {
-            'Basic': 0.8,
-            'Standard': 1.0,
-            'Deep': 1.2,
-            'Comprehensive': 1.4
-        }
+        depth_multipliers = self.depth_multipliers
         
         depth_multiplier = depth_multipliers.get(scan_depth, 1.0)
         

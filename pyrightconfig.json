@@ -1,0 +1,17 @@
+[tool.pylance
+]
+extraPaths = [
+    "src"
+]
+
+[tool.pyright
+]
+extraPaths = [
+    "src"
+]
+
+{
+    "include": [
+        "src"
+    ]
+}

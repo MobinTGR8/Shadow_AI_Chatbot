@@ -1,12 +1,19 @@
 import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
+from utils.config import Config
+from typing import Dict, List
 
 class ShadowAIDetector:
+    """AI-powered shadow AI detection system with configurable thresholds"""
+    
     def __init__(self):
         self.ai_tool_signatures = self._load_ai_tool_signatures()
         self.behavior_patterns = self._load_behavior_patterns()
-        self.detection_threshold = 0.75
+        self.detection_threshold = Config.DETECTION_THRESHOLD
+        self.network_weights = Config.NETWORK_ANALYSIS_WEIGHTS
+        self.behavior_weights = Config.BEHAVIOR_ANALYSIS_WEIGHTS
+        self.org_risk_weight = Config.ORG_RISK_WEIGHT
     
     def detect_shadow_ai(self, network_data, user_behavior, organization_data):
         """AI-powered shadow AI detection"""

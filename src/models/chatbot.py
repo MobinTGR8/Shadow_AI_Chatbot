@@ -5,27 +5,41 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from knowledge_base import ShadowAIKnowledgeBase
+from utils.knowledge_base import ShadowAIKnowledgeBase
 from transformers import pipeline
+from typing import Dict, List, Optional, Tuple
+from functools import lru_cache
+import streamlit as st
 
 class EnhancedShadowAIChatbot:
+    """
+    Enhanced AI chatbot for Shadow AI guidance.
+    
+    Provides intelligent conversation about Shadow AI risks, opportunities,
+    and governance frameworks. Uses TF-IDF vectorization and sentiment analysis.
+    """
+    
     def __init__(self):
         self.knowledge_base = ShadowAIKnowledgeBase()
-        self.vectorizer = TfidfVectorizer()
+        self.vectorizer = TfidfVectorizer(max_features=500, stop_words='english')
         
-        # Use transformers for sentiment analysis instead of NLTK
-        try:
-            self.sentiment_analyzer = pipeline("sentiment-analysis")
-            print("✅ Sentiment analyzer initialized successfully")
-        except Exception as e:
-            print(f"⚠️ Could not initialize sentiment analyzer: {e}")
-            # Fallback to simple sentiment analysis
-            self.sentiment_analyzer = None
+        # Use transformers for sentiment analysis with caching
+        self.sentiment_analyzer = self._initialize_sentiment_analyzer()
         
         self.setup_model()
-        self.conversation_history = []
-        
-    def setup_model(self):
+        self.conversation_history: List[Dict] = []
+    
+    def _initialize_sentiment_analyzer(self):
+        """Initialize sentiment analyzer with fallback"""
+        try:
+            analyzer = pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
+            print("✅ Sentiment analyzer initialized successfully")
+            return analyzer
+        except Exception as e:
+            print(f"⚠️ Could not initialize sentiment analyzer: {e}")
+            return None
+    
+    def setup_model(self) -> None:
         """Initialize the chatbot model with knowledge base"""
         try:
             # Prepare training data from knowledge base
@@ -63,7 +77,7 @@ class EnhancedShadowAIChatbot:
         except Exception as e:
             print(f"❌ Error setting up chatbot model: {e}")
     
-    def preprocess_text(self, text):
+    def preprocess_text(self, text: str) -> str:
         """Clean and preprocess input text"""
         try:
             text = text.lower()
@@ -73,7 +87,7 @@ class EnhancedShadowAIChatbot:
             print(f"Error preprocessing text: {e}")
             return text.lower() if text else ""
     
-    def get_similarity_score(self, input_text):
+    def get_similarity_score(self, input_text: str) -> np.ndarray:
         """Calculate similarity between input and knowledge base"""
         try:
             input_processed = self.preprocess_text(input_text)
@@ -85,7 +99,7 @@ class EnhancedShadowAIChatbot:
             print(f"Error calculating similarity: {e}")
             return np.array([])
     
-    def classify_intent(self, text):
+    def classify_intent(self, text: str) -> str:
         """Classify user intent using keyword matching and ML"""
         try:
             text_lower = text.lower()
@@ -117,7 +131,7 @@ class EnhancedShadowAIChatbot:
             print(f"Error classifying intent: {e}")
             return 'general'
     
-    def analyze_sentiment(self, text):
+    def analyze_sentiment(self, text: str) -> Dict:
         """Analyze sentiment of user input"""
         try:
             if self.sentiment_analyzer:
@@ -145,7 +159,7 @@ class EnhancedShadowAIChatbot:
             print(f"Error with fallback sentiment analysis: {e}")
             return {'label': 'NEUTRAL', 'score': 0.5}
     
-    def get_context_aware_response(self, user_input):
+    def get_context_aware_response(self, user_input: str) -> Optional[str]:
         """Generate response considering conversation context"""
         try:
             if len(self.conversation_history) > 1:
@@ -161,7 +175,7 @@ class EnhancedShadowAIChatbot:
         
         return None
     
-    def generate_response(self, user_input, intent):
+    def generate_response(self, user_input: str, intent: str) -> str:
         """Generate response based on classified intent"""
         try:
             # Store conversation history
@@ -197,7 +211,7 @@ class EnhancedShadowAIChatbot:
             print(f"Error generating response: {e}")
             return "I apologize, but I'm having trouble processing your request right now. Please try rephrasing your question or ask about Shadow AI risks, opportunities, or governance frameworks."
     
-    def get_response(self, user_input):
+    def get_response(self, user_input: str) -> str:
         """Main method to get chatbot response"""
         if not user_input or not user_input.strip():
             return "Please provide a valid question about Shadow AI in workplaces. I can help with risks, opportunities, and governance frameworks."
@@ -215,15 +229,17 @@ class EnhancedShadowAIChatbot:
             print(f"Error in get_response: {e}")
             return "I'm experiencing technical difficulties. Please try again in a moment or rephrase your question about Shadow AI."
     
-    def analyze_document(self, uploaded_file):
+    def analyze_document(self, uploaded_file) -> str:
         """Analyze uploaded document for AI-related content"""
         try:
             content = uploaded_file.getvalue().decode('utf-8')[:1000]  # First 1000 chars
-        except:
+        except UnicodeDecodeError:
             try:
                 content = str(uploaded_file.getvalue())[:1000]
             except Exception as e:
                 return f"❌ Error reading file: {str(e)}"
+        except Exception as e:
+            return f"❌ Error reading file: {str(e)}"
         
         analysis = f"""
         **Document Analysis Results:**
@@ -237,17 +253,18 @@ class EnhancedShadowAIChatbot:
         
         return analysis
     
-    def extract_ai_keywords(self, text):
+    def extract_ai_keywords(self, text: str) -> List[str]:
         """Extract AI-related keywords from text"""
         try:
             ai_keywords = ['ai', 'artificial intelligence', 'machine learning', 'chatgpt', 'llm', 
                           'algorithm', 'automation', 'neural network', 'deep learning']
             found_keywords = [keyword for keyword in ai_keywords if keyword in text.lower()]
             return found_keywords[:5]  # Return top 5
-        except:
+        except Exception as e:
+            print(f"Error extracting keywords: {e}")
             return []
     
-    def get_conversation_analytics(self):
+    def get_conversation_analytics(self) -> Optional[Dict]:
         """Provide comprehensive analytics on conversation patterns"""
         if not self.conversation_history:
             return None
@@ -280,26 +297,28 @@ class EnhancedShadowAIChatbot:
             print(f"Error generating analytics: {e}")
             return None
     
-    def calculate_active_hours(self, df):
+    def calculate_active_hours(self, df: pd.DataFrame) -> Dict:
         """Calculate most active conversation hours"""
         try:
             if 'timestamp' in df.columns:
                 df['hour'] = pd.to_datetime(df['timestamp']).dt.hour
                 return df['hour'].value_counts().head(3).to_dict()
             return {}
-        except:
+        except Exception as e:
+            print(f"Error calculating active hours: {e}")
             return {}
     
-    def calculate_engagement_score(self):
+    def calculate_engagement_score(self) -> float:
         """Calculate user engagement score"""
         try:
             if len(self.conversation_history) < 2:
-                return 0
+                return 0.0
             
             recent_conversations = self.conversation_history[-10:]  # Last 10 interactions
             engagement_indicators = [
-                1 if len(conv['user_input']) > 20 else 0.5 for conv in recent_conversations
+                1.0 if len(conv['user_input']) > 20 else 0.5 for conv in recent_conversations
             ]
             return np.mean(engagement_indicators) * 10  # Scale to 0-10
-        except:
-            return 0
+        except Exception as e:
+            print(f"Error calculating engagement score: {e}")
+            return 0.0

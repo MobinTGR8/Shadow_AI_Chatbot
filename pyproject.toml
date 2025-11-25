@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadow-ai-platform"
+version = "3.0.0"
+description = "Shadow AI Intelligence Platform - Enterprise-grade risk analysis, compliance, and governance"
+authors = [{name = "MobinTGR8"}]
+requires-python = ">=3.8"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pythonpath]
+path = ["src"]
+
+[tool.pylance]
+pythonPath = "src"
+
+[tool.pyright]
+extraPaths = ["src"]
+pythonPath = "src"

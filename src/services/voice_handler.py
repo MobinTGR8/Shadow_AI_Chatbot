@@ -80,8 +80,8 @@ class VoiceHandler:
                 # Clean up
                 try:
                     os.unlink(tmp_path)
-                except:
-                    pass  # Ignore cleanup errors
+                except OSError as e:
+                    st.warning(f"⚠️ Could not clean up temporary file: {e}")
                 
                 if text:
                     st.success("✅ Transcription successful!")
@@ -139,5 +139,6 @@ class VoiceHandler:
         try:
             audio = AudioSegment.from_file(io.BytesIO(audio_file.getvalue()))
             return len(audio) / 1000  # Convert to seconds
-        except:
+        except Exception as e:
+            st.warning(f"⚠️ Could not get audio duration: {e}")
             return None

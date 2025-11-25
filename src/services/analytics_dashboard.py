@@ -52,6 +52,38 @@ class AnalyticsDashboard:
         fig.update_traces(textposition='inside', textinfo='percent+label')
         return fig
     
+    def create_usage_timeline(self):
+        """Create usage timeline chart"""
+        return self.create_engagement_timeline()
+    
+    def create_sentiment_chart(self):
+        """Create sentiment analysis chart"""
+        return self.create_sentiment_analysis()
+    
+    def create_intent_analysis(self):
+        """Create intent distribution chart (alias for topic analysis)"""
+        return self.create_topic_analysis()
+    
+    def export_analytics_csv(self):
+        """Export analytics data as CSV"""
+        if not self.chatbot.conversation_history:
+            return "timestamp,user_input,response,sentiment,intent\n"
+        
+        import io
+        output = io.StringIO()
+        output.write("timestamp,user_input,response,sentiment,intent\n")
+        
+        for conv in self.chatbot.conversation_history:
+            timestamp = conv.get('timestamp', '')
+            user_input = conv.get('user_input', '').replace(',', ';')
+            response = conv.get('chatbot_response', '').replace(',', ';')
+            sentiment = conv.get('sentiment', {}).get('label', 'NEUTRAL')
+            intent = conv.get('intent', 'general')
+            
+            output.write(f"{timestamp},{user_input},{response},{sentiment},{intent}\n")
+        
+        return output.getvalue()
+    
     def create_engagement_timeline(self):
         """Create engagement timeline chart"""
         if not self.chatbot.conversation_history:
